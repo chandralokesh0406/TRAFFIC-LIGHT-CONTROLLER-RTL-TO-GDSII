@@ -1,0 +1,372 @@
+TRAFFIC LIGHT CONTROLLER:
+
+module traffic_light_controller(clk,reset,A_GREEN,A_YELLOW,A_RED,B_GREEN,B_YELLOW,B_RED);
+  input clk,reset;
+  output reg A_GREEN,A_YELLOW,A_RED,B_GREEN,B_YELLOW,B_RED;
+  
+  parameter s0 = 2'b00;
+  parameter s1 = 2'b01;
+  parameter s2 = 2'b10;
+  parameter s3 = 2'b11;
+  
+  parameter green_limit_count = 30;
+  parameter yellow_limit_count = 5;
+  
+  reg [1:0]current_state,next_state;
+  
+  reg [7:0]count;
+  
+  
+  always @(*) begin
+    next_state = current_state;
+    case(current_state)
+      s0:
+        begin
+          if(count == green_limit_count)
+            next_state = s1;
+          else
+            next_state = s0;
+        end
+      s1:
+        begin
+          if(count == yellow_limit_count)
+            next_state = s2;
+          else
+            next_state = s1;
+        end
+      s2:
+        begin
+          if(count == green_limit_count)
+            next_state = s3;
+          else
+            next_state = s2;
+        end
+      s3:
+        begin
+          if(count == yellow_limit_count)
+            next_state = s0;
+          else
+            next_state = s3;
+        end
+      default:
+        next_state = s0;
+    endcase
+  end
+  
+  
+  always @(posedge clk or negedge reset) begin
+    if(!reset) begin
+      current_state <= s0;
+      count <= 0;
+      A_GREEN <= 0;
+      A_YELLOW <= 0;
+      A_RED <= 0;
+      B_GREEN <= 0;
+      B_YELLOW <= 0;
+      B_RED <= 0;
+    end
+    
+    else
+      begin
+        current_state <= next_state;
+        case(current_state)
+          s0:
+            begin
+              A_GREEN <= 1;
+              A_YELLOW <= 0;
+              A_RED <= 0;
+              B_GREEN <= 0;
+              B_YELLOW <= 0;
+              B_RED <= 1;
+              if(count < green_limit_count)
+                count <= count + 1;
+              else
+                count <= 0;
+            end
+          s1:
+            begin
+              A_GREEN <= 0;
+              A_YELLOW <= 1;
+              A_RED <= 0;
+              B_GREEN <= 0;
+              B_YELLOW <= 0;
+              B_RED <= 1;
+              if(count < yellow_limit_count)
+                count <= count + 1;
+              else
+                count <= 0;
+            end
+          s2:
+            begin
+              A_GREEN <= 0;
+              A_YELLOW <= 0;
+              A_RED <= 1;
+              B_GREEN <= 1;
+              B_YELLOW <= 0;
+              B_RED <= 0;
+              if(count < green_limit_count)
+                count <= count + 1;
+              else
+                count <= 0;
+            end
+          s3:
+            begin
+              A_GREEN <= 0;
+              A_YELLOW <= 0;
+              A_RED <= 1;
+              B_GREEN <= 0;
+              B_YELLOW <= 1;
+              B_RED <= 0;
+              if(count < yellow_limit_count)
+                count <= count + 1;
+              else
+                count <= 0;
+            end
+        endcase
+      end
+  end
+endmodule
+
+tb:
+module tb;
+  reg clk,reset;
+  wire A_GREEN,A_YELLOW,A_RED,B_GREEN,B_YELLOW,B_RED;
+  
+  traffic_light_controller u1(.clk(clk),.reset(reset),.
+                              A_GREEN(A_GREEN),.
+                              A_YELLOW(A_YELLOW),.
+                              A_RED(A_RED),.
+                              B_GREEN(B_GREEN),
+                              .B_YELLOW(B_YELLOW),.B_RED(B_RED));
+  
+  initial 
+    begin
+      clk = 0;
+      forever #5 clk = ~clk;
+    end
+  
+  initial
+    begin
+      reset = 0;
+      #5;
+      reset = 1;
+      #1000;
+      $finish;
+    end
+  
+  initial
+    begin
+      $monitor("time=%0t,clk=%0b,reset=%0b,A_GREEN=%0b,A_YELLOW=%0b,A_RED=%0b,B_GREEN=%0b,B_YELLOW=%0b,B_RED=%0b",$time,clk,reset,A_GREEN,A_YELLOW,A_RED,B_GREEN,B_YELLOW,B_RED);
+    end
+endmodule
+
+output:
+# Allocation: Simulator allocated 4552 kB (elbread=427 elab2=4117 kernel=7 sdf=0)
+# KERNEL: ASDB file was created in location /home/runner/dataset.asdb
+# KERNEL: time=0,clk=0,reset=0,A_GREEN=0,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=0
+# KERNEL: time=5,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=10,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=15,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=20,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=25,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=30,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=35,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=40,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=45,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=50,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=55,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=60,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=65,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=70,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=75,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=80,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=85,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=90,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=95,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=100,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=105,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=110,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=115,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=120,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=125,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=130,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=135,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=140,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=145,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=150,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=155,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=160,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=165,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=170,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=175,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=180,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=185,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=190,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=195,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=200,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=205,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=210,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=215,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=220,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=225,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=230,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=235,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=240,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=245,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=250,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=255,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=260,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=265,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=270,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=275,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=280,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=285,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=290,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=295,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=300,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=305,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=310,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=315,clk=1,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=320,clk=0,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=325,clk=1,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=330,clk=0,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=335,clk=1,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=340,clk=0,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=345,clk=1,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=350,clk=0,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=355,clk=1,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=360,clk=0,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=365,clk=1,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=370,clk=0,reset=1,A_GREEN=0,A_YELLOW=1,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=375,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=380,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=385,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=390,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=395,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=400,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=405,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=410,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=415,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=420,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=425,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=430,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=435,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=440,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=445,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=450,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=455,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=460,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=465,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=470,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=475,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=480,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=485,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=490,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=495,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=500,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=505,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=510,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=515,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=520,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=525,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=530,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=535,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=540,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=545,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=550,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=555,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=560,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=565,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=570,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=575,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=580,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=585,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=590,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=595,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=600,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=605,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=610,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=615,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=620,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=625,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=630,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=635,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=640,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=645,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=650,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=655,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=660,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=665,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=670,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=675,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=680,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=1,B_YELLOW=0,B_RED=0
+# KERNEL: time=685,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=690,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=695,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=700,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=705,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=710,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=715,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=720,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=725,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=730,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=735,clk=1,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=740,clk=0,reset=1,A_GREEN=0,A_YELLOW=0,A_RED=1,B_GREEN=0,B_YELLOW=1,B_RED=0
+# KERNEL: time=745,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=750,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=755,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=760,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=765,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=770,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=775,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=780,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=785,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=790,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=795,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=800,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=805,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=810,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=815,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=820,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=825,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=830,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=835,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=840,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=845,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=850,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=855,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=860,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=865,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=870,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=875,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=880,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=885,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=890,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=895,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=900,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=905,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=910,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=915,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=920,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=925,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=930,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=935,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=940,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=945,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=950,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=955,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=960,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=965,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=970,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=975,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=980,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=985,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=990,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=995,clk=1,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# KERNEL: time=1000,clk=0,reset=1,A_GREEN=1,A_YELLOW=0,A_RED=0,B_GREEN=0,B_YELLOW=0,B_RED=1
+# RUNTIME: Info: RUNTIME_0068 testbench.sv (24): $finish called.
+# KERNEL: Time: 1005 ns,  Iteration: 0,  Instance: /tb,  Process: @INITIAL#18_1@.
+# KERNEL: stopped at time: 1005 ns
+# VSIM: Simulation has finished. There are no more test vectors to simulate.
+# VSIM: Simulation has finished.
+Done
